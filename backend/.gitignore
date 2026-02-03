@@ -1,0 +1,50 @@
+/.phpunit.cache
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+# ===== SECURITY =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ===== Dependencies =====
+/vendor/
+node_modules/
+
+# ===== IDE =====
+/.idea
+/.vscode
+*.swp
+*.swo
+
+# ===== Laravel =====
+/storage/*.key
+/storage/app/*
+!/storage/app/.gitignore
+/storage/framework/cache/*
+!/storage/framework/cache/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+
+# ===== Testing =====
+.phpunit.result.cache
+.php-cs-fixer.cache
+/coverage/
+
+# ===== Misc =====
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+.DS_Store
+Thumbs.db
