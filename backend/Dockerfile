@@ -20,24 +20,28 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Set working directory
 WORKDIR /var/www
 
+# Copy composer.json only (composer.lock will be generated)
+COPY composer.json ./
+
+# Create required directories BEFORE composer install
+RUN mkdir -p bootstrap/cache storage/framework/cache storage/framework/sessions storage/framework/views storage/logs \
+    && chmod -R 775 bootstrap/cache storage
+
+# Install PHP dependencies (this generates composer.lock automatically)
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+
 # Copy application files
 COPY . .
 
-# Install PHP dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction
+# Run post-install scripts now that all files are in place
+RUN composer dump-autoload --optimize --no-interaction
 
-# Set permissions
+# Set final permissions
 RUN chown -R www-data:www-data /var/www \
     && chmod -R 755 /var/www/storage \
     && chmod -R 755 /var/www/bootstrap/cache
 
-# Create storage directories
-RUN mkdir -p storage/framework/{sessions,views,cache} \
-    && mkdir -p storage/logs \
-    && chmod -R 775 storage \
-    && chmod -R 775 bootstrap/cache
-
 EXPOSE 8000
 
-# Utilise le serveur intégré de Laravel (votre reverse proxy externe route vers ce port)
+# Use Laravel built-in server
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]

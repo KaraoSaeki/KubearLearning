@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # MySQL Database
   mysql:
@@ -23,7 +21,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # Laravel Backend (avec serveur intégré - votre reverse proxy externe route vers ce port)
+  # Laravel Backend (with built-in server - your external reverse proxy routes to this port)
   backend:
     build:
       context: ./backend
@@ -54,7 +52,7 @@ services:
     networks:
       - kuberlearning
 
-  # Nuxt Frontend (votre reverse proxy externe route vers ce port)
+  # Nuxt Frontend (your external reverse proxy routes to this port)
   frontend:
     build:
       context: ./frontend
