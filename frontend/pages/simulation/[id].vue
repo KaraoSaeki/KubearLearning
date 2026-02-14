@@ -4,9 +4,9 @@
     <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
       <div class="flex items-center justify-between">
         <div class="flex items-center space-x-4">
-          <NuxtLink to="/dashboard" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">
+          <button @click="navigateTo('/dashboard')" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors">
             <ArrowLeft class="w-5 h-5" />
-          </NuxtLink>
+          </button>
           <div>
             <h1 class="text-lg font-semibold text-gray-900 dark:text-white">{{ currentSimulation?.name }}</h1>
             <p class="text-sm text-gray-500">{{ currentSimulation?.type }} simulation</p>
@@ -27,21 +27,41 @@
     <div class="flex-1 flex overflow-hidden">
       <!-- Terminal Panel -->
       <div class="flex-1 flex flex-col">
-        <SimulatorTerminal
-          v-if="currentSimulation"
-          :simulation-id="currentSimulation.id"
-          :simulation-type="currentSimulation.type"
-          :title="currentSimulation.type === 'docker' ? 'Docker Terminal' : 'kubectl Terminal'"
-          class="flex-1"
-        />
+        <ClientOnly>
+          <SimulatorTerminal
+            v-if="currentSimulation"
+            :simulation-id="currentSimulation.id"
+            :simulation-type="currentSimulation.type"
+            :title="currentSimulation.type === 'docker' ? 'Docker Terminal' : 'kubectl Terminal'"
+            class="flex-1"
+          />
+          <template #fallback>
+            <div class="flex-1 flex items-center justify-center bg-gray-900">
+              <div class="text-center">
+                <div class="w-12 h-12 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                <p class="text-gray-400">Loading terminal...</p>
+              </div>
+            </div>
+          </template>
+        </ClientOnly>
       </div>
 
       <!-- YAML Editor Panel (Kubernetes only) -->
       <div v-if="currentSimulation?.type === 'kubernetes'" class="w-1/3 border-l border-gray-200 dark:border-gray-700">
-        <YamlEditor
-          v-model="yamlContent"
-          @apply="handleApplyYaml"
-        />
+        <ClientOnly>
+          <YamlEditor
+            v-model="yamlContent"
+            @apply="handleApplyYaml"
+          />
+          <template #fallback>
+            <div class="flex items-center justify-center h-full bg-gray-900">
+              <div class="text-center">
+                <div class="w-12 h-12 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                <p class="text-gray-400">Loading editor...</p>
+              </div>
+            </div>
+          </template>
+        </ClientOnly>
       </div>
     </div>
   </div>

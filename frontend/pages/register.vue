@@ -54,7 +54,10 @@
 import { Loader2 } from 'lucide-vue-next'
 import { useAuthStore } from '~/stores/auth'
 
-definePageMeta({ layout: 'auth' })
+definePageMeta({
+  layout: 'auth',
+  middleware: 'guest',
+})
 
 const auth = useAuthStore()
 const error = ref('')

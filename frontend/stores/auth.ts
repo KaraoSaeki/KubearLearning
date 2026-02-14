@@ -28,9 +28,16 @@ export const useAuthStore = defineStore('auth', {
       this.loading = true
       try {
         const config = useRuntimeConfig()
+        
+        // Get CSRF cookie first
+        await $fetch(`${config.public.apiBase.replace('/api/v1', '')}/sanctum/csrf-cookie`, {
+          credentials: 'include',
+        })
+        
         const response = await $fetch<{ user: User; token: string }>(`${config.public.apiBase}/auth/register`, {
           method: 'POST',
           body: { name, email, password, password_confirmation },
+          credentials: 'include',
         })
         
         this.user = response.user
@@ -49,9 +56,16 @@ export const useAuthStore = defineStore('auth', {
       this.loading = true
       try {
         const config = useRuntimeConfig()
+        
+        // Get CSRF cookie first
+        await $fetch(`${config.public.apiBase.replace('/api/v1', '')}/sanctum/csrf-cookie`, {
+          credentials: 'include',
+        })
+        
         const response = await $fetch<{ user: User; token: string }>(`${config.public.apiBase}/auth/login`, {
           method: 'POST',
           body: { email, password },
+          credentials: 'include',
         })
         
         this.user = response.user

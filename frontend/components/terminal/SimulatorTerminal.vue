@@ -14,11 +14,6 @@
 </template>
 
 <script setup lang="ts">
-import { Terminal } from 'xterm'
-import { FitAddon } from 'xterm-addon-fit'
-import { WebLinksAddon } from 'xterm-addon-web-links'
-import 'xterm/css/xterm.css'
-
 interface Props {
   title?: string
   simulationType: 'docker' | 'kubernetes'
@@ -34,12 +29,13 @@ const emit = defineEmits<{
 }>()
 
 const terminalRef = ref<HTMLElement | null>(null)
-const terminal = ref<Terminal | null>(null)
-const fitAddon = ref<FitAddon | null>(null)
+const terminal = ref<any>(null)
+const fitAddon = ref<any>(null)
 const commandBuffer = ref('')
 const commandHistory = ref<string[]>([])
 const historyIndex = ref(-1)
 const isProcessing = ref(false)
+const isTerminalReady = ref(false)
 
 const simulationStore = useSimulationStore()
 
@@ -131,6 +127,12 @@ const handleKeyInput = (data: string) => {
 onMounted(async () => {
   if (!terminalRef.value) return
 
+  // Dynamic import of xterm modules (client-side only)
+  const { Terminal } = await import('xterm')
+  const { FitAddon } = await import('xterm-addon-fit')
+  const { WebLinksAddon } = await import('xterm-addon-web-links')
+  await import('xterm/css/xterm.css')
+
   terminal.value = new Terminal({
     cursorBlink: true,
     fontSize: 14,
@@ -152,6 +154,8 @@ onMounted(async () => {
 
   terminal.value.open(terminalRef.value)
   fitAddon.value.fit()
+
+  isTerminalReady.value = true
 
   terminal.value.writeln('\x1b[1;36m╔════════════════════════════════════════════════════╗\x1b[0m')
   terminal.value.writeln('\x1b[1;36m║\x1b[0m  \x1b[1;33mKuberLearning Simulator\x1b[0m                           \x1b[1;36m║\x1b[0m')

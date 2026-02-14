@@ -70,6 +70,7 @@ import { useAuthStore } from '~/stores/auth'
 
 definePageMeta({
   layout: 'auth',
+  middleware: 'guest',
 })
 
 const auth = useAuthStore()
