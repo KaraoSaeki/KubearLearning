@@ -1,7 +1,7 @@
 <template>
   <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" :class="scrolled ? 'bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl shadow-lg shadow-primary-500/5' : 'bg-transparent'">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-20">
+      <div class="flex justify-between items-center h-16">
         <!-- Logo Section -->
         <NuxtLink to="/" class="group flex items-center space-x-3 transition-transform hover:scale-105 duration-300">
           <div class="relative">
@@ -10,11 +10,11 @@
               <span class="text-white font-bold text-xl">K</span>
             </div>
           </div>
-          <div class="flex flex-col">
-            <span class="text-2xl font-bold bg-gradient-to-r from-gray-900 via-primary-700 to-accent-cyan dark:from-white dark:via-primary-300 dark:to-accent-cyan bg-clip-text text-transparent">
+          <div class="flex flex-col justify-center">
+            <span class="text-xl font-bold bg-gradient-to-r from-gray-900 via-primary-700 to-accent-cyan dark:from-white dark:via-primary-300 dark:to-accent-cyan bg-clip-text text-transparent leading-tight">
               KuberLearning
             </span>
-            <span class="text-xs text-gray-500 dark:text-gray-400 font-medium -mt-1">Interactive DevOps Lab</span>
+            <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">Interactive DevOps Lab</span>
           </div>
         </NuxtLink>
 

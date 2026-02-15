@@ -24,41 +24,61 @@
     </div>
 
     <!-- Main Content -->
-    <div class="flex-1 flex overflow-hidden">
-      <!-- Terminal Panel -->
-      <div class="flex-1 flex flex-col">
-        <ClientOnly>
-          <SimulatorTerminal
-            v-if="currentSimulation"
-            :simulation-id="currentSimulation.id"
-            :simulation-type="currentSimulation.type"
-            :title="currentSimulation.type === 'docker' ? 'Docker Terminal' : 'kubectl Terminal'"
-            class="flex-1"
-          />
-          <template #fallback>
-            <div class="flex-1 flex items-center justify-center bg-gray-900">
-              <div class="text-center">
-                <div class="w-12 h-12 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                <p class="text-gray-400">Loading terminal...</p>
-              </div>
+    <div class="flex-1 flex overflow-hidden bg-gray-900">
+      <!-- Left: Terminal + YAML Editor -->
+      <div class="flex-1 flex min-w-0">
+        <!-- Terminal Panel -->
+        <div class="flex-1 flex flex-col bg-gray-900">
+          <div v-if="!currentSimulation" class="flex-1 flex items-center justify-center">
+            <div class="text-center">
+              <div class="w-12 h-12 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+              <p class="text-gray-400">Loading simulation...</p>
             </div>
-          </template>
-        </ClientOnly>
+          </div>
+          <ClientOnly v-else>
+            <SimulatorTerminal
+              :simulation-id="currentSimulation.uuid"
+              :simulation-type="currentSimulation.type"
+              :title="currentSimulation.type === 'docker' ? 'Docker Terminal' : 'kubectl Terminal'"
+              class="h-full w-full"
+            />
+            <template #fallback>
+              <div class="flex-1 flex items-center justify-center bg-gray-800">
+                <div class="text-center">
+                  <div class="w-12 h-12 border-4 border-accent-cyan border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                  <p class="text-gray-300">Loading terminal...</p>
+                </div>
+              </div>
+            </template>
+          </ClientOnly>
+        </div>
+
+        <!-- YAML Editor Panel (Kubernetes only) -->
+        <div v-if="currentSimulation?.type === 'kubernetes'" class="w-96 border-l border-gray-700">
+          <ClientOnly>
+            <YamlEditor
+              v-model="yamlContent"
+              @apply="handleApplyYaml"
+            />
+            <template #fallback>
+              <div class="flex items-center justify-center h-full bg-gray-900">
+                <div class="text-center">
+                  <div class="w-12 h-12 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                  <p class="text-gray-400">Loading editor...</p>
+                </div>
+              </div>
+            </template>
+          </ClientOnly>
+        </div>
       </div>
 
-      <!-- YAML Editor Panel (Kubernetes only) -->
-      <div v-if="currentSimulation?.type === 'kubernetes'" class="w-1/3 border-l border-gray-200 dark:border-gray-700">
+      <!-- Right: Command Helper Panel -->
+      <div class="w-80 h-full border-l border-gray-700">
         <ClientOnly>
-          <YamlEditor
-            v-model="yamlContent"
-            @apply="handleApplyYaml"
-          />
+          <CommandHelper />
           <template #fallback>
             <div class="flex items-center justify-center h-full bg-gray-900">
-              <div class="text-center">
-                <div class="w-12 h-12 border-4 border-primary-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                <p class="text-gray-400">Loading editor...</p>
-              </div>
+              <p class="text-gray-400">Loading...</p>
             </div>
           </template>
         </ClientOnly>
@@ -83,16 +103,16 @@ const handleApplyYaml = async (yaml: string) => {
   if (!currentSimulation.value) return
   
   await simulation.executeCommand(
-    currentSimulation.value.id,
+    currentSimulation.value.uuid,
     `kubectl apply -f manifest.yaml`,
     yaml
   )
 }
 
 onMounted(async () => {
-  const id = Number(route.params.id)
-  if (id) {
-    await simulation.fetchSimulation(id)
+  const uuid = route.params.id as string
+  if (uuid) {
+    await simulation.fetchSimulation(uuid)
   }
 })
 </script>

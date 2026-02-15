@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Simulation\CreateSimulationRequest;
 use App\Models\Simulation;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SimulationController extends Controller
 {
+    use AuthorizesRequests;
     public function index(Request $request): JsonResponse
     {
         $simulations = $request->user()
@@ -39,9 +41,7 @@ class SimulationController extends Controller
 
     public function show(Request $request, Simulation $simulation): JsonResponse
     {
-        if ($simulation->user_id !== $request->user()->id) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
+        $this->authorize('view', $simulation);
 
         $simulation->load([
             'dockerContainers',
@@ -57,9 +57,7 @@ class SimulationController extends Controller
 
     public function update(Request $request, Simulation $simulation): JsonResponse
     {
-        if ($simulation->user_id !== $request->user()->id) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
+        $this->authorize('update', $simulation);
 
         $simulation->update($request->only(['name', 'description', 'is_active']));
 
@@ -71,9 +69,7 @@ class SimulationController extends Controller
 
     public function destroy(Request $request, Simulation $simulation): JsonResponse
     {
-        if ($simulation->user_id !== $request->user()->id) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
+        $this->authorize('delete', $simulation);
 
         $simulation->delete();
 

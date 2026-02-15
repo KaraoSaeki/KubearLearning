@@ -10,6 +10,7 @@ interface AuthState {
   user: User | null
   token: string | null
   loading: boolean
+  isHydrating: boolean
 }
 
 export const useAuthStore = defineStore('auth', {
@@ -17,10 +18,12 @@ export const useAuthStore = defineStore('auth', {
     user: null,
     token: null,
     loading: false,
+    isHydrating: true,
   }),
 
   getters: {
     isAuthenticated: (state) => !!state.token && !!state.user,
+    isReady: (state) => !state.isHydrating,
   },
 
   actions: {
@@ -43,6 +46,7 @@ export const useAuthStore = defineStore('auth', {
         this.user = response.user
         this.token = response.token
         localStorage.setItem('auth_token', response.token)
+        localStorage.setItem('auth_user', JSON.stringify(response.user))
         
         return { success: true }
       } catch (error: any) {
@@ -71,6 +75,7 @@ export const useAuthStore = defineStore('auth', {
         this.user = response.user
         this.token = response.token
         localStorage.setItem('auth_token', response.token)
+        localStorage.setItem('auth_user', JSON.stringify(response.user))
         
         return { success: true }
       } catch (error: any) {
@@ -93,12 +98,63 @@ export const useAuthStore = defineStore('auth', {
         this.user = null
         this.token = null
         localStorage.removeItem('auth_token')
+        localStorage.removeItem('auth_user')
+      }
+    },
+
+    // Hydrate auth state from localStorage (called on app initialization)
+    hydrate() {
+      if (process.client) {
+        const storedToken = localStorage.getItem('auth_token')
+        const storedUser = localStorage.getItem('auth_user')
+        
+        if (storedToken && storedUser) {
+          // Restore state optimistically (synchronous)
+          this.token = storedToken
+          try {
+            this.user = JSON.parse(storedUser)
+          } catch {
+            // If user data is corrupted, clear everything
+            this.token = null
+            localStorage.removeItem('auth_token')
+            localStorage.removeItem('auth_user')
+          }
+        }
+        
+        this.isHydrating = false
+        
+        // Validate token in background (non-blocking)
+        if (this.token) {
+          this.validateToken()
+        }
+      }
+    },
+
+    // Validate token with backend (called after hydration)
+    async validateToken() {
+      try {
+        const config = useRuntimeConfig()
+        const response = await $fetch<{ user: User }>(`${config.public.apiBase}/auth/user`, {
+          headers: { Authorization: `Bearer ${this.token}` },
+        })
+        // Update user data if it changed
+        this.user = response.user
+        localStorage.setItem('auth_user', JSON.stringify(response.user))
+      } catch (error) {
+        // Token is invalid, clear auth state
+        this.user = null
+        this.token = null
+        localStorage.removeItem('auth_token')
+        localStorage.removeItem('auth_user')
       }
     },
 
     async fetchUser() {
       const storedToken = localStorage.getItem('auth_token')
-      if (!storedToken) return
+      if (!storedToken) {
+        this.isHydrating = false
+        return
+      }
 
       this.token = storedToken
       this.loading = true
@@ -109,11 +165,15 @@ export const useAuthStore = defineStore('auth', {
           headers: { Authorization: `Bearer ${this.token}` },
         })
         this.user = response.user
+        localStorage.setItem('auth_user', JSON.stringify(response.user))
       } catch (error) {
         this.token = null
+        this.user = null
         localStorage.removeItem('auth_token')
+        localStorage.removeItem('auth_user')
       } finally {
         this.loading = false
+        this.isHydrating = false
       }
     },
 

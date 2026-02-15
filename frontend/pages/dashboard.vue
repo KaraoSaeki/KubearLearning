@@ -64,7 +64,7 @@
       </div>
       
       <div v-else class="divide-y divide-gray-200 dark:divide-gray-700">
-        <div v-for="sim in simulation.simulations" :key="sim.id" class="p-6 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700/50">
+        <div v-for="sim in simulation.simulations" :key="sim.uuid" class="p-6 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-700/50">
           <div class="flex items-center">
             <div :class="[
               'w-10 h-10 rounded-lg flex items-center justify-center',
@@ -79,8 +79,8 @@
             </div>
           </div>
           <div class="flex items-center space-x-2">
-            <NuxtLink :to="`/simulation/${sim.id}`" class="btn btn-secondary text-sm">Open</NuxtLink>
-            <button @click="deleteSimulation(sim.id)" class="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg">
+            <NuxtLink :to="`/simulation/${sim.uuid}`" class="btn btn-secondary text-sm">Open</NuxtLink>
+            <button @click="deleteSimulation(sim.uuid)" class="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg">
               <Trash2 class="w-4 h-4" />
             </button>
           </div>

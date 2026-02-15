@@ -5,20 +5,21 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Simulation;
 use App\Services\Simulators\DockerSimulator;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class DockerController extends Controller
 {
+    use AuthorizesRequests;
+
     public function __construct(
         private DockerSimulator $simulator
     ) {}
 
     public function execute(Request $request, Simulation $simulation): JsonResponse
     {
-        if ($simulation->user_id !== $request->user()->id) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
+        $this->authorize('execute', $simulation);
 
         $request->validate([
             'command' => 'required|string|max:1000',
@@ -31,9 +32,7 @@ class DockerController extends Controller
 
     public function containers(Request $request, Simulation $simulation): JsonResponse
     {
-        if ($simulation->user_id !== $request->user()->id) {
-            return response()->json(['message' => 'Unauthorized'], 403);
-        }
+        $this->authorize('view', $simulation);
 
         $containers = $simulation->dockerContainers()->get();
 

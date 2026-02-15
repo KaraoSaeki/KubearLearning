@@ -21,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        // Register policies
+        \Illuminate\Support\Facades\Gate::policy(\App\Models\Simulation::class, \App\Policies\SimulationPolicy::class);
     }
 }

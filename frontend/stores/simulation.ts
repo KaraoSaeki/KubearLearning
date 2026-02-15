@@ -3,6 +3,7 @@ import { useAuthStore } from './auth'
 
 interface Simulation {
   id: number
+  uuid: string
   name: string
   description: string | null
   type: 'docker' | 'kubernetes'
@@ -60,12 +61,12 @@ export const useSimulationStore = defineStore('simulation', {
       }
     },
 
-    async fetchSimulation(id: number) {
+    async fetchSimulation(uuid: string) {
       this.loading = true
       try {
         const config = useRuntimeConfig()
         const auth = useAuthStore()
-        const response = await $fetch<{ simulation: Simulation }>(`${config.public.apiBase}/simulations/${id}`, {
+        const response = await $fetch<{ simulation: Simulation }>(`${config.public.apiBase}/simulations/${uuid}`, {
           headers: auth.getAuthHeaders(),
         })
         this.currentSimulation = response.simulation
@@ -78,32 +79,32 @@ export const useSimulationStore = defineStore('simulation', {
       }
     },
 
-    async deleteSimulation(id: number) {
+    async deleteSimulation(uuid: string) {
       try {
         const config = useRuntimeConfig()
         const auth = useAuthStore()
-        await $fetch(`${config.public.apiBase}/simulations/${id}`, {
+        await $fetch(`${config.public.apiBase}/simulations/${uuid}`, {
           method: 'DELETE',
           headers: auth.getAuthHeaders(),
         })
-        this.simulations = this.simulations.filter(s => s.id !== id)
+        this.simulations = this.simulations.filter(s => s.uuid !== uuid)
         return { success: true }
       } catch (error: any) {
         return { success: false, error: error.data?.message || 'Failed to delete simulation' }
       }
     },
 
-    async executeCommand(simulationId: number, command: string, yaml?: string) {
+    async executeCommand(simulationUuid: string, command: string, yaml?: string) {
       try {
         const config = useRuntimeConfig()
         const auth = useAuthStore()
-        const simulation = this.simulations.find(s => s.id === simulationId) || this.currentSimulation
+        const simulation = this.simulations.find(s => s.uuid === simulationUuid) || this.currentSimulation
         
         if (!simulation) throw new Error('Simulation not found')
 
         const endpoint = simulation.type === 'docker' 
-          ? `${config.public.apiBase}/simulations/${simulationId}/docker/execute`
-          : `${config.public.apiBase}/simulations/${simulationId}/kubernetes/execute`
+          ? `${config.public.apiBase}/simulations/${simulationUuid}/docker/execute`
+          : `${config.public.apiBase}/simulations/${simulationUuid}/kubernetes/execute`
 
         const response = await $fetch<{ success: boolean; output: string }>(endpoint, {
           method: 'POST',

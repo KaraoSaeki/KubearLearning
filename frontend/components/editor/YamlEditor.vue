@@ -16,8 +16,6 @@
 </template>
 
 <script setup lang="ts">
-import * as monaco from 'monaco-editor'
-
 interface Props {
   modelValue: string
 }
@@ -29,7 +27,8 @@ const emit = defineEmits<{
 }>()
 
 const editorRef = ref<HTMLElement | null>(null)
-const editor = ref<monaco.editor.IStandaloneCodeEditor | null>(null)
+const editor = ref<any>(null)
+const monaco = ref<any>(null)
 
 const defaultYaml = `apiVersion: apps/v1
 kind: Deployment
@@ -63,10 +62,14 @@ const applyYaml = () => {
   emit('apply', value)
 }
 
-onMounted(() => {
+onMounted(async () => {
   if (!editorRef.value) return
 
-  monaco.editor.defineTheme('kuberlearning', {
+  // Dynamic import of monaco-editor (client-side only)
+  const monacoModule = await import('monaco-editor')
+  monaco.value = monacoModule
+
+  monaco.value.editor.defineTheme('kuberlearning', {
     base: 'vs-dark',
     inherit: true,
     rules: [],
@@ -75,7 +78,7 @@ onMounted(() => {
     },
   })
 
-  editor.value = monaco.editor.create(editorRef.value, {
+  editor.value = monaco.value.editor.create(editorRef.value, {
     value: props.modelValue || defaultYaml,
     language: 'yaml',
     theme: 'kuberlearning',

@@ -1,8 +1,6 @@
-export default defineNuxtPlugin(async () => {
+export default defineNuxtPlugin(() => {
   const authStore = useAuthStore()
   
-  // Restore auth state from localStorage on app initialization
-  if (process.client) {
-    await authStore.fetchUser()
-  }
+  // Restore auth state synchronously (no await, no flash)
+  authStore.hydrate()
 })

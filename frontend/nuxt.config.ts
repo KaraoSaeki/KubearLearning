@@ -5,7 +5,6 @@ export default defineNuxtConfig({
     '@nuxtjs/tailwindcss',
     '@nuxtjs/color-mode',
     '@pinia/nuxt',
-    '@vueuse/nuxt',
   ],
 
   colorMode: {
@@ -34,7 +33,10 @@ export default defineNuxtConfig({
     },
   },
 
-  css: ['~/assets/css/main.css'],
+  css: [
+    '~/assets/css/main.css',
+    'xterm/css/xterm.css',
+  ],
 
   typescript: {
     strict: true,

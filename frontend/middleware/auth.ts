@@ -1,12 +1,13 @@
-export default defineNuxtRouteMiddleware(async (to) => {
+export default defineNuxtRouteMiddleware((to) => {
   const auth = useAuthStore()
 
-  // If not authenticated, try to fetch user from token
-  if (!auth.isAuthenticated) {
-    await auth.fetchUser()
+  // Wait for hydration to complete before making auth decisions
+  if (auth.isHydrating) {
+    // During hydration, allow navigation (state is being restored)
+    return
   }
 
-  // If still not authenticated, redirect to login
+  // After hydration, check if authenticated
   if (!auth.isAuthenticated) {
     return navigateTo({
       path: '/login',

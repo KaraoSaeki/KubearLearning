@@ -17,7 +17,7 @@
 interface Props {
   title?: string
   simulationType: 'docker' | 'kubernetes'
-  simulationId: number
+  simulationId: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -131,7 +131,6 @@ onMounted(async () => {
   const { Terminal } = await import('xterm')
   const { FitAddon } = await import('xterm-addon-fit')
   const { WebLinksAddon } = await import('xterm-addon-web-links')
-  await import('xterm/css/xterm.css')
 
   terminal.value = new Terminal({
     cursorBlink: true,
